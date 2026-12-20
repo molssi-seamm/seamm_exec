@@ -216,3 +216,33 @@ def test_previous_run_set_aside_together(tmp_path, monkeypatch):
     moved = ef.archive_previous_database(tmp_path, {"SEAMM": {}})
     assert moved == first
     assert (first / "seamm.db").read_text() == "db"
+
+
+def test_resume_restores_archived_iterations(failed_job):
+    """A job whose loop iterations were archived resumes with them restored."""
+    import zipfile
+
+    from seamm_util.job_files import ARCHIVE_NAME
+
+    root, _ = failed_job
+    (root / "7").mkdir()
+    with zipfile.ZipFile(root / "7" / ARCHIVE_NAME, "w") as z:
+        z.writestr("iter_1/iteration.out", "done\n")
+    flowchart = make_flowchart(root, "A", "B", "C")
+    execute(root, flowchart, {"SEAMM": {"resume": True}}, ["--resume"])
+    assert Step.runs == ["B", "C"]
+    assert (root / "7" / "iter_1" / "iteration.out").read_text() == "done\n"
+    assert not (root / "7" / ARCHIVE_NAME).exists()
+
+
+def test_a_run_from_the_top_leaves_archives_alone(failed_job):
+    import zipfile
+
+    from seamm_util.job_files import ARCHIVE_NAME
+
+    root, _ = failed_job
+    (root / "7").mkdir()
+    with zipfile.ZipFile(root / "7" / ARCHIVE_NAME, "w") as z:
+        z.writestr("iter_1/iteration.out", "done\n")
+    execute(root, make_flowchart(root, "A", "B", "C"), {"SEAMM": {}})
+    assert (root / "7" / ARCHIVE_NAME).exists()
