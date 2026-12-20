@@ -33,6 +33,7 @@ import cpuinfo
 
 from molsystem import SystemDB
 from seamm_util import getParser
+from seamm_util.job_files import ARCHIVE_NAME, unarchive
 from seamm_util.printing import FormattedText as __
 import reference_handler
 import seamm
@@ -126,6 +127,15 @@ class ExecFlowchart(object):
         resume = plan["resume"]
         if resume is None:
             self._archive_previous_database(options, root)
+        elif not os.environ.get(PARENT_JOB_ENVIRONMENT):
+            # A job whose loop iterations were archived (seamm-manager
+            # archive-jobs) resumes with its folders as they were.
+            restored = unarchive_iterations(root)
+            if restored > 0:
+                printer.job(
+                    f"Restored {restored} files of loop iterations archived in "
+                    f"{ARCHIVE_NAME}, to resume the job."
+                )
         if plan["message"] is not None:
             logger.warning(plan["message"])
             printer.job(__(plan["message"], indent="", indent_initial=False))
@@ -552,6 +562,16 @@ def resume_requested(options):
 def comparable_command_line(cmdline):
     """The command line as recorded in a checkpoint: without --resume."""
     return [arg for arg in cmdline if arg != "--resume"]
+
+
+def unarchive_iterations(root):
+    """Restore the loop iterations archived in a job's folder, if any.
+
+    Returns the number of files restored. A job is resumed with its folders as
+    they were when it stopped, so an iteration it carries on in is not half in a
+    zip.
+    """
+    return unarchive(root)
 
 
 def plan_start(root, options, flowchart, cmdline):

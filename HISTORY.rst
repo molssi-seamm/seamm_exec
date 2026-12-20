@@ -1,6 +1,13 @@
 =======
 History
 =======
+2026.12.20 -- Resuming a job restores its archived loop iterations
+    * A job whose loop iterations were archived in ``seamm_iterations.zip`` files
+      (``seamm-manager archive-jobs``) is resumed with its folders as they were:
+      the iterations are restored first, so a loop that carries on in one of them
+      does not find it half in a zip. job.out says how many files were restored. A
+      run from the top leaves the archives alone. Needs seamm-util 2026.12.20.
+
 2026.11.27 -- Task bundles can run from an environment staged on the node
     * A bundle's batch script now exports SEAMM_BUNDLE_PYTHON (the Python of SEAMM that
       runs its tasks) before the queue section's setup lines, and runs the task worker
