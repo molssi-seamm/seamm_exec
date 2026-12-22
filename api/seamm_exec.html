@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seamm_exec package &#8212; SEAMM seamm-exec Plug-in 2026.12.20 documentation</title>
+    <title>seamm_exec package &#8212; SEAMM seamm-exec Plug-in 2026.12.22 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=bd830c5c"></script>
+    <script src="../_static/documentation_options.js?v=2e03022f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.20" />
+  <meta name="docsearch:version" content="2026.12.22" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1155,16 +1155,30 @@ rms, tolerance, max_frequency.</p>
 <dd><p>The energy at the reference (or the given) coordinates.</p>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="seamm_exec.hessian.EngineSession.engine_fd">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">engine_fd</span></span><a class="headerlink" href="#seamm_exec.hessian.EngineSession.engine_fd" title="Link to this definition">#</a></dt>
+<dd><p>Whether the engine makes the finite-difference Hessian itself (the
+custom <code class="docutils literal notranslate"><span class="pre">&lt;FD_HESSIAN</span></code>; seamm_mdi 2026.12.21, the tblite engine first).</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="seamm_exec.hessian.EngineSession.fd_hessian">
 <span class="sig-name descname"><span class="pre">fd_hessian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords_ang</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_bohr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm_exec/hessian.html#EngineSession.fd_hessian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm_exec.hessian.EngineSession.fd_hessian" title="Link to this definition">#</a></dt>
 <dd><p>The central-difference Hessian (hartree/bohr^2) of the engine’s forces,
 made as reliably as the engine allows: a tight SCF, every point started
 from the reference structure’s orbitals, and every point checked for a
-state change (its &lt;S**2&gt; and its energy; <a class="reference internal" href="#seamm_exec.hessian.check_fd_points" title="seamm_exec.hessian.check_fd_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_fd_points()</span></code></a>).</p>
+state change (its &lt;S**2&gt; and its energy; <a class="reference internal" href="#seamm_exec.hessian.check_fd_points" title="seamm_exec.hessian.check_fd_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_fd_points()</span></code></a>) and for
+an SCF that did not converge (NaN).</p>
+<p>An engine that makes the finite differences itself (<a class="reference internal" href="#seamm_exec.hessian.EngineSession.engine_fd" title="seamm_exec.hessian.EngineSession.engine_fd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">engine_fd</span></code></a>)
+does so in one command, each point’s SCF started from the reference’s;
+otherwise each point is a gradient over MDI. Over MDI, the round trips of
+a point (two or three commands, each ~40 ms on Linux) can cost more than a
+cheap engine’s gradient itself (GFN2-xTB, 63 atoms: 0.03 s; Design
+2026-12-21).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#seamm_exec.hessian.HessianRefused" title="seamm_exec.hessian.HessianRefused"><strong>HessianRefused</strong></a> – If a point changed state.</p>
+<dd class="field-odd"><p><a class="reference internal" href="#seamm_exec.hessian.HessianRefused" title="seamm_exec.hessian.HessianRefused"><strong>HessianRefused</strong></a> – If a point changed state or did not converge.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4420,6 +4434,7 @@ raises.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.analytic"><code class="docutils literal notranslate"><span class="pre">EngineSession.analytic</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.check_hessian"><code class="docutils literal notranslate"><span class="pre">EngineSession.check_hessian()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.energy"><code class="docutils literal notranslate"><span class="pre">EngineSession.energy()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.engine_fd"><code class="docutils literal notranslate"><span class="pre">EngineSession.engine_fd</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.fd_hessian"><code class="docutils literal notranslate"><span class="pre">EngineSession.fd_hessian()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.fingerprints"><code class="docutils literal notranslate"><span class="pre">EngineSession.fingerprints()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm_exec.hessian.EngineSession.gradient"><code class="docutils literal notranslate"><span class="pre">EngineSession.gradient()</span></code></a></li>

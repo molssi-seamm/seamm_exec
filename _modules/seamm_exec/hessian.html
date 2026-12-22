@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>seamm_exec.hessian &#8212; SEAMM seamm-exec Plug-in 2026.12.20 documentation</title>
+    <title>seamm_exec.hessian &#8212; SEAMM seamm-exec Plug-in 2026.12.22 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=bd830c5c"></script>
+    <script src="../../_static/documentation_options.js?v=2e03022f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.20" />
+  <meta name="docsearch:version" content="2026.12.22" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1066,7 +1066,7 @@
 <span class="sd">    """</span>
 
     <span class="c1">#: The engine's calls that run a calculation, retried on a new engine</span>
-    <span class="n">_CALCULATIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"hessian"</span><span class="p">,</span> <span class="s2">"stress"</span><span class="p">)</span>
+    <span class="n">_CALCULATIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"hessian"</span><span class="p">,</span> <span class="s2">"fd_hessian"</span><span class="p">,</span> <span class="s2">"stress"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">make</span><span class="p">,</span> <span class="n">restarts</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">say</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_make</span> <span class="o">=</span> <span class="n">make</span>
@@ -1243,22 +1243,43 @@
             <span class="n">engine</span><span class="o">.</span><span class="n">set_coordinates</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Å"</span><span class="p">)</span></div>
 
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">engine_fd</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Whether the engine makes the finite-difference Hessian itself (the</span>
+<span class="sd">        custom ``&lt;FD_HESSIAN``; seamm_mdi 2026.12.21, the tblite engine first)."""</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"fd_hessian"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="o">.</span><span class="n">supports</span><span class="p">(</span><span class="s2">"&lt;FD_HESSIAN"</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># pragma: no cover - conservative</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
 <div class="viewcode-block" id="EngineSession.fd_hessian">
 <a class="viewcode-back" href="../../api/seamm_exec.html#seamm_exec.hessian.EngineSession.fd_hessian">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">fd_hessian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords_ang</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The central-difference Hessian (hartree/bohr^2) of the engine's forces,</span>
 <span class="sd">        made as reliably as the engine allows: a tight SCF, every point started</span>
 <span class="sd">        from the reference structure's orbitals, and every point checked for a</span>
-<span class="sd">        state change (its &lt;S**2&gt; and its energy; :func:`check_fd_points`).</span>
+<span class="sd">        state change (its &lt;S**2&gt; and its energy; :func:`check_fd_points`) and for</span>
+<span class="sd">        an SCF that did not converge (NaN).</span>
+
+<span class="sd">        An engine that makes the finite differences itself (:attr:`engine_fd`)</span>
+<span class="sd">        does so in one command, each point's SCF started from the reference's;</span>
+<span class="sd">        otherwise each point is a gradient over MDI. Over MDI, the round trips of</span>
+<span class="sd">        a point (two or three commands, each ~40 ms on Linux) can cost more than a</span>
+<span class="sd">        cheap engine's gradient itself (GFN2-xTB, 63 atoms: 0.03 s; Design</span>
+<span class="sd">        2026-12-21).</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        HessianRefused</span>
-<span class="sd">            If a point changed state.</span>
+<span class="sd">            If a point changed state or did not converge.</span>
 <span class="sd">        """</span>
         <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">coordinates</span> <span class="k">if</span> <span class="n">coords_ang</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">coords_ang</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
         <span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_fd</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_engine_fd_hessian</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">)</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_guess</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">tight</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">ref</span><span class="p">:</span>
             <span class="n">points</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -1284,9 +1305,43 @@
                 <span class="n">before_each</span><span class="o">=</span><span class="n">before</span><span class="p">,</span>
                 <span class="n">after_each</span><span class="o">=</span><span class="n">after</span><span class="p">,</span>
             <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_checked_fd_hessian</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_engine_fd_hessian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">""":meth:`fd_hessian` made by the engine itself (``&lt;FD_HESSIAN``)."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_guess</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">tight</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">ref</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="o">.</span><span class="n">set_coordinates</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Å"</span><span class="p">)</span>
+            <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="o">.</span><span class="n">fd_hessian</span><span class="p">(</span><span class="n">delta</span><span class="o">=</span><span class="n">delta_bohr</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+            <span class="n">energies</span> <span class="o">=</span> <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"fd_energies"</span><span class="p">)</span>
+            <span class="n">points</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="n">energies</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">energies</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">:</span>
+                <span class="n">energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">energies</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+                        <span class="n">energy</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">energies</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">j</span> <span class="o">+</span> <span class="n">k</span><span class="p">])</span>
+                        <span class="n">points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                            <span class="p">{</span>
+                                <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span>
+                                <span class="s2">"sign"</span><span class="p">:</span> <span class="n">sign</span><span class="p">,</span>
+                                <span class="s2">"energy"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">energy</span><span class="p">)</span> <span class="k">else</span> <span class="n">energy</span><span class="p">,</span>
+                                <span class="s2">"converged"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">energy</span><span class="p">),</span>
+                            <span class="p">}</span>
+                        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_checked_fd_hessian</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_checked_fd_hessian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">,</span> <span class="n">in_engine</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The checks of :meth:`fd_hessian`: the points (:func:`check_fd_points`),</span>
+<span class="sd">        points that did not converge, and the zero modes; refused if any fail."""</span>
         <span class="n">problems</span> <span class="o">=</span> <span class="n">check_fd_points</span><span class="p">(</span>
             <span class="n">ref</span><span class="p">[</span><span class="s2">"e0"</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"g0"</span><span class="p">],</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"spin0"</span><span class="p">],</span> <span class="n">points</span><span class="p">,</span> <span class="n">delta_bohr</span><span class="p">,</span> <span class="n">hessian</span><span class="o">=</span><span class="n">H</span>
         <span class="p">)</span>
+        <span class="n">not_converged</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">points</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"converged"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">not_converged</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">H</span><span class="p">)):</span>
+            <span class="n">problems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">not_converged</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'some'</span><span class="si">}</span><span class="s2"> displaced point(s) did not converge "</span>
+                <span class="s2">"(the Hessian has NaN)"</span>
+            <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">zero</span> <span class="o">=</span> <span class="n">zero_modes</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">masses</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># pragma: no cover - information only</span>
@@ -1294,7 +1349,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">fd_info</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"reference guess"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"guess"</span><span class="p">],</span>
             <span class="s2">"tight SCF"</span><span class="p">:</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"tight"</span><span class="p">],</span>
-            <span class="s2">"points"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">),</span>
+            <span class="s2">"in the engine"</span><span class="p">:</span> <span class="n">in_engine</span><span class="p">,</span>
+            <span class="s2">"points"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="k">if</span> <span class="n">points</span> <span class="k">else</span> <span class="mi">6</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">,</span>
             <span class="s2">"problems"</span><span class="p">:</span> <span class="n">problems</span><span class="p">,</span>
             <span class="s2">"zero modes"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">zero</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">zero</span><span class="p">],</span>
         <span class="p">}</span>
@@ -1305,8 +1361,7 @@
                 <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">problems</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="si">}</span><span class="s2"> more)"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">problems</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">fd_info</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">H</span></div>
-
+        <span class="k">return</span> <span class="n">H</span>
 
 <div class="viewcode-block" id="EngineSession.check_hessian">
 <a class="viewcode-back" href="../../api/seamm_exec.html#seamm_exec.hessian.EngineSession.check_hessian">[docs]</a>
