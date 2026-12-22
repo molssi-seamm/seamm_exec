@@ -594,7 +594,7 @@ class _RestartingEngine:
     """
 
     #: The engine's calls that run a calculation, retried on a new engine
-    _CALCULATIONS = ("energy", "forces", "hessian", "stress")
+    _CALCULATIONS = ("energy", "forces", "hessian", "fd_hessian", "stress")
 
     def __init__(self, make, restarts=2, say=None):
         self._make = make
@@ -766,20 +766,41 @@ class EngineSession:
                 _optional(engine, "tight_scf", False)
             engine.set_coordinates(self.coordinates, units="Å")
 
+    @property
+    def engine_fd(self):
+        """Whether the engine makes the finite-difference Hessian itself (the
+        custom ``<FD_HESSIAN``; seamm_mdi 2026.12.21, the tblite engine first)."""
+        if getattr(self.engine, "fd_hessian", None) is None:
+            return False
+        try:
+            return bool(self.engine.supports("<FD_HESSIAN"))
+        except Exception:  # pragma: no cover - conservative
+            return False
+
     def fd_hessian(self, coords_ang=None, delta_bohr=0.01):
         """The central-difference Hessian (hartree/bohr^2) of the engine's forces,
         made as reliably as the engine allows: a tight SCF, every point started
         from the reference structure's orbitals, and every point checked for a
-        state change (its <S**2> and its energy; :func:`check_fd_points`).
+        state change (its <S**2> and its energy; :func:`check_fd_points`) and for
+        an SCF that did not converge (NaN).
+
+        An engine that makes the finite differences itself (:attr:`engine_fd`)
+        does so in one command, each point's SCF started from the reference's;
+        otherwise each point is a gradient over MDI. Over MDI, the round trips of
+        a point (two or three commands, each ~40 ms on Linux) can cost more than a
+        cheap engine's gradient itself (GFN2-xTB, 63 atoms: 0.03 s; Design
+        2026-12-21).
 
         Raises
         ------
         HessianRefused
-            If a point changed state.
+            If a point changed state or did not converge.
         """
         x = np.asarray(
             self.coordinates if coords_ang is None else coords_ang, dtype=float
         ).reshape(-1, 3)
+        if self.engine_fd:
+            return self._engine_fd_hessian(x, delta_bohr)
         with self.reference_guess(x, tight=True) as ref:
             points = []
 
@@ -805,9 +826,42 @@ class EngineSession:
                 before_each=before,
                 after_each=after,
             )
+        return self._checked_fd_hessian(H, x, ref, points, delta_bohr, False)
+
+    def _engine_fd_hessian(self, x, delta_bohr):
+        """:meth:`fd_hessian` made by the engine itself (``<FD_HESSIAN``)."""
+        with self.reference_guess(x, tight=True) as ref:
+            self.engine.set_coordinates(x, units="Å")
+            H = np.asarray(self.engine.fd_hessian(delta=delta_bohr), dtype=float)
+            energies = _optional(self.engine, "fd_energies")
+            points = []
+            if energies is not None and energies is not False:
+                energies = np.asarray(energies, dtype=float).reshape(-1)
+                for j in range(3 * self.n_atoms):
+                    for k, sign in enumerate((1, -1)):
+                        energy = float(energies[2 * j + k])
+                        points.append(
+                            {
+                                "j": j,
+                                "sign": sign,
+                                "energy": None if np.isnan(energy) else energy,
+                                "converged": not np.isnan(energy),
+                            }
+                        )
+        return self._checked_fd_hessian(H, x, ref, points, delta_bohr, True)
+
+    def _checked_fd_hessian(self, H, x, ref, points, delta_bohr, in_engine):
+        """The checks of :meth:`fd_hessian`: the points (:func:`check_fd_points`),
+        points that did not converge, and the zero modes; refused if any fail."""
         problems = check_fd_points(
             ref["e0"], ref["g0"], ref["spin0"], points, delta_bohr, hessian=H
         )
+        not_converged = sum(1 for p in points if p.get("converged") is False)
+        if not_converged or not np.all(np.isfinite(H)):
+            problems.append(
+                f"{not_converged or 'some'} displaced point(s) did not converge "
+                "(the Hessian has NaN)"
+            )
         try:
             zero = zero_modes(H, self.masses, x)
         except Exception:  # pragma: no cover - information only
@@ -815,7 +869,8 @@ class EngineSession:
         self.fd_info = {
             "reference guess": ref["guess"],
             "tight SCF": ref["tight"],
-            "points": len(points),
+            "in the engine": in_engine,
+            "points": len(points) if points else 6 * self.n_atoms,
             "problems": problems,
             "zero modes": None if zero is None else [round(v, 1) for v in zero],
         }
