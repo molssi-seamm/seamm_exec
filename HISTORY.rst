@@ -1,6 +1,17 @@
 =======
 History
 =======
+2026.12.22 -- The engine's own finite-difference Hessian
+    * A Hessian by finite differences is asked of the engine in one command when the
+      engine has one (<FD_HESSIAN, e.g. xTB's tblite engine), rather than sending each
+      displaced point over MDI: an optimizer's cheap GFN2-xTB Hessian of a 63-atom
+      molecule took 222 s on ARC Owl and now takes 8.6 s. Other engines are driven
+      point by point as before, and the route is still reported as "finite
+      differences over MDI", with "in the engine" in its details.
+    * A Hessian with displaced points whose SCF did not converge is refused
+      (HessianRefused, naming the points) rather than used with NaNs.
+    * Needs seamm-mdi 2026.12.22 for the engine's Hessian.
+
 2026.12.20 -- Resuming a job restores its archived loop iterations
     * A job whose loop iterations were archived in ``seamm_iterations.zip`` files
       (``seamm-manager archive-jobs``) is resumed with its folders as they were:
