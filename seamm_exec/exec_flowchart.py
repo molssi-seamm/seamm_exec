@@ -33,6 +33,7 @@ import cpuinfo
 
 from molsystem import SystemDB
 from seamm_util import getParser
+from seamm_util.job_archive import archive_loops
 from seamm_util.job_files import ARCHIVE_NAME, unarchive
 from seamm_util.printing import FormattedText as __
 import reference_handler
@@ -50,6 +51,11 @@ printer = printing.getPrinter()
 # logging.basicConfig(level="DEBUG")
 variables = seamm.Variables()
 header_line = "!MolSSI job_data 1.0\n"
+
+#: The workspace variable where Loop steps list the loops whose iterations are to be
+#: archived when the job ends, as folders relative to the job's directory. A variable,
+#: so that it is in the checkpoint, and a resumed job knows of the loops before it.
+ARCHIVE_VARIABLE = "_loops_to_archive"
 
 
 class ExecFlowchart(object):
@@ -85,6 +91,38 @@ class ExecFlowchart(object):
             )
             logger.warning(message)
             printer.job(message)
+
+    def _archive_loops(self):
+        """Archive the iterations of the loops that asked for it, each loop's in one
+        zip. A problem is reported and leaves the loop's folders as they are: it does
+        not fail a job whose calculations are done."""
+        variables = seamm.flowchart_variables
+        if not variables.exists(ARCHIVE_VARIABLE):
+            return
+        folders = variables.get_variable(ARCHIVE_VARIABLE) or []
+        try:
+            done, problems = archive_loops(self.flowchart.root_directory, folders)
+        except Exception as e:
+            logger.exception("Could not archive the loops' iterations")
+            done, problems = None, [str(e)]
+        if done is not None and done.n_loops > 0:
+            printer.job(
+                __(
+                    f"\nArchived the loops' iterations in {ARCHIVE_NAME}: "
+                    f"{done.describe(False)}.",
+                    indent="",
+                    indent_initial=False,
+                )
+            )
+        for problem in problems:
+            printer.job(
+                __(
+                    "\nWarning: could not archive the iterations of loop "
+                    f"{problem}. Its folders were kept.",
+                    indent="",
+                    indent_initial=False,
+                )
+            )
 
     def run(self, root=None, job_id=None):
         logger.info("In ExecFlowchart.run()")
@@ -127,14 +165,16 @@ class ExecFlowchart(object):
         resume = plan["resume"]
         if resume is None:
             self._archive_previous_database(options, root)
-        elif not os.environ.get(PARENT_JOB_ENVIRONMENT):
-            # A job whose loop iterations were archived (seamm-manager
-            # archive-jobs) resumes with its folders as they were.
+        if not os.environ.get(PARENT_JOB_ENVIRONMENT):
+            # A job whose loop iterations were archived, by itself when it ended or
+            # by seamm-manager archive-jobs, runs with its folders as they were: to
+            # resume in them, or to reuse the finished calculations in them.
             restored = unarchive_iterations(root)
             if restored > 0:
                 printer.job(
                     f"Restored {restored} files of loop iterations archived in "
-                    f"{ARCHIVE_NAME}, to resume the job."
+                    f"{ARCHIVE_NAME}, to {'run' if resume is None else 'resume'} "
+                    "the job."
                 )
         if plan["message"] is not None:
             logger.warning(plan["message"])
@@ -289,7 +329,11 @@ class ExecFlowchart(object):
         try:
             next_node = self.flowchart.get_node("1")
             if checkpointer is not None:
-                next_node = checkpointer.start(next_node)
+                if _at_the_end(resume):
+                    # Stopped after its last step, while ending: only that is left
+                    next_node = None
+                else:
+                    next_node = checkpointer.start(next_node)
             while next_node is not None:
                 try:
                     node = next_node
@@ -299,6 +343,10 @@ class ExecFlowchart(object):
                     print("\nDeprecation warning: " + str(e))
                     traceback.print_exc(file=sys.stderr)
                     traceback.print_exc(file=sys.stdout)
+            # Every step is done, so nothing needs the loops' folders any more.
+            # Before the checkpoint says the job finished, so that a job stopped
+            # while archiving can be resumed, and does it again.
+            self._archive_loops()
         except seamm.IterationDone as e:
             # The one iteration of a parallel loop this evaluator ran is done.
             self.iteration = {"done": True, "break": e.broke, "skip": e.skipped}
@@ -564,12 +612,21 @@ def comparable_command_line(cmdline):
     return [arg for arg in cmdline if arg != "--resume"]
 
 
+def _at_the_end(checkpoint):
+    """Whether a checkpoint is after the flowchart's last step: the job stopped while
+    it was ending, for instance archiving its loops."""
+    if checkpoint is None:
+        return False
+    position = checkpoint.get("position", [])
+    return len(position) == 1 and position[0].get("node") is None
+
+
 def unarchive_iterations(root):
     """Restore the loop iterations archived in a job's folder, if any.
 
-    Returns the number of files restored. A job is resumed with its folders as
-    they were when it stopped, so an iteration it carries on in is not half in a
-    zip.
+    Returns the number of files restored. A job runs with its folders as they were
+    when it stopped, so an iteration it carries on in is not half in a zip, and
+    finished calculations are found again.
     """
     return unarchive(root)
 

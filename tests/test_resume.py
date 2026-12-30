@@ -4,12 +4,14 @@
 
 import json
 import os
+from pathlib import Path
 import sqlite3
 
 import pytest
 
 import seamm
 import seamm_exec.exec_flowchart as ef
+from seamm_util.job_files import JobFolder
 
 
 @pytest.fixture(autouse=True)
@@ -235,7 +237,9 @@ def test_resume_restores_archived_iterations(failed_job):
     assert not (root / "7" / ARCHIVE_NAME).exists()
 
 
-def test_a_run_from_the_top_leaves_archives_alone(failed_job):
+def test_a_run_from_the_top_restores_archived_iterations(failed_job):
+    """So that it finds the finished calculations, as in a job not archived, and its
+    iterations do not end up both in an old zip and in new folders."""
     import zipfile
 
     from seamm_util.job_files import ARCHIVE_NAME
@@ -245,4 +249,105 @@ def test_a_run_from_the_top_leaves_archives_alone(failed_job):
     with zipfile.ZipFile(root / "7" / ARCHIVE_NAME, "w") as z:
         z.writestr("iter_1/iteration.out", "done\n")
     execute(root, make_flowchart(root, "A", "B", "C"), {"SEAMM": {}})
-    assert (root / "7" / ARCHIVE_NAME).exists()
+    assert not (root / "7" / ARCHIVE_NAME).exists()
+    assert (root / "7" / "iter_1" / "iteration.out").read_text() == "done\n"
+
+
+class LoopLike(Step):
+    """Leaves a loop's folder with iterations, and asks for it to be archived."""
+
+    def run(self):
+        for name in ("iter_1", "iter_2"):
+            path = Path(self.flowchart.root_directory) / "7" / name
+            path.mkdir(parents=True, exist_ok=True)
+            (path / "iteration.out").write_text(f"{name}\n")
+        (path / "stderr.out").write_text("failed\n")
+        self.set_variable(ef.ARCHIVE_VARIABLE, ["7"])
+        return super().run()
+
+
+class Reader(Step):
+    """Needs a file of the loop before it."""
+
+    def run(self):
+        root = Path(self.flowchart.root_directory)
+        assert (root / "7" / "iter_1" / "iteration.out").exists()
+        return super().run()
+
+
+def archiving_flowchart(root):
+    flowchart = seamm.Flowchart(directory=str(root))
+    previous = flowchart.get_node("1")
+    for cls, title in ((LoopLike, "A"), (Reader, "B")):
+        step = cls(flowchart=flowchart, title=title)
+        flowchart.add_node(step)
+        flowchart.add_edge(previous, step, edge_type="execution")
+        previous = step
+    flowchart.set_ids()
+    return flowchart
+
+
+@pytest.fixture()
+def clean_steps():
+    Step.failing = set()
+    Step.runs = []
+
+
+def assert_archived(root):
+    assert not (root / "7" / "iter_1").exists()
+    assert (root / "7" / "iter_2" / "stderr.out").exists()  # failed, so it stays
+    with JobFolder(root) as job:
+        assert job.read_text("7/iter_1/iteration.out") == "iter_1\n"
+
+
+def test_loops_are_archived_when_the_job_ends(tmp_path, clean_steps):
+    """After every step has run: a later step may read the iterations' files."""
+    execute(tmp_path, archiving_flowchart(tmp_path), {"SEAMM": {}})
+    assert Step.runs == ["A", "B"]
+    assert_archived(tmp_path)
+    assert seamm.read_checkpoint(tmp_path / "seamm.db")["state"] == "finished"
+
+
+def test_a_failed_job_is_not_archived_until_it_is_resumed(tmp_path, clean_steps):
+    """The loop is not run again by the resume, but still archived at the end."""
+    Step.failing = {"B"}
+    with pytest.raises(RuntimeError):
+        execute(tmp_path, archiving_flowchart(tmp_path), {"SEAMM": {}})
+    assert (tmp_path / "7" / "iter_1").exists()
+    Step.failing = set()
+    Step.runs = []
+    options = {"SEAMM": {"resume": True}}
+    execute(tmp_path, archiving_flowchart(tmp_path), options, ["--resume"])
+    assert Step.runs == ["B"]
+    assert_archived(tmp_path)
+
+
+def test_a_job_stopped_while_archiving_can_be_resumed(
+    tmp_path, clean_steps, monkeypatch
+):
+    def stop(*args):
+        raise KeyboardInterrupt()
+
+    archive = ef.archive_loops
+    monkeypatch.setattr(ef, "archive_loops", stop)
+    with pytest.raises(KeyboardInterrupt):
+        execute(tmp_path, archiving_flowchart(tmp_path), {"SEAMM": {}})
+    monkeypatch.setattr(ef, "archive_loops", archive)
+    Step.runs = []
+    options = {"SEAMM": {"resume": True}}
+    plan = execute(tmp_path, archiving_flowchart(tmp_path), options, ["--resume"])
+    assert "the end of the flowchart" in plan["message"]
+    assert Step.runs == []  # every step was done
+    assert_archived(tmp_path)
+    assert seamm.read_checkpoint(tmp_path / "seamm.db")["state"] == "finished"
+
+
+def test_a_loop_that_cannot_be_archived_does_not_fail_the_job(
+    tmp_path, clean_steps, caplog
+):
+    (tmp_path / "7" / "iter_1").mkdir(parents=True)
+    (tmp_path / "7" / "iter_1" / "link").symlink_to("iteration.out")
+    execute(tmp_path, archiving_flowchart(tmp_path), {"SEAMM": {}})
+    assert (tmp_path / "7" / "iter_1" / "iteration.out").exists()
+    assert list((tmp_path / "7").glob("*.zip*")) == []
+    assert seamm.read_checkpoint(tmp_path / "seamm.db")["state"] == "finished"
