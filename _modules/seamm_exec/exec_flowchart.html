@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>seamm_exec.exec_flowchart &#8212; SEAMM seamm-exec Plug-in 2026.12.22 documentation</title>
+    <title>seamm_exec.exec_flowchart &#8212; SEAMM seamm-exec Plug-in 2026.12.30 documentation</title>
   
   
   
@@ -24,22 +24,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=2e03022f"></script>
+    <script src="../../_static/documentation_options.js?v=d94cdc18"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.22" />
+  <meta name="docsearch:version" content="2026.12.30" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -74,7 +74,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -89,7 +90,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -187,10 +188,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -243,10 +244,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -463,6 +464,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">molsystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">SystemDB</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util</span><span class="w"> </span><span class="kn">import</span> <span class="n">getParser</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util.job_archive</span><span class="w"> </span><span class="kn">import</span> <span class="n">archive_loops</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util.job_files</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARCHIVE_NAME</span><span class="p">,</span> <span class="n">unarchive</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util.printing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormattedText</span> <span class="k">as</span> <span class="n">__</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">reference_handler</span>
@@ -480,6 +482,11 @@
 <span class="c1"># logging.basicConfig(level="DEBUG")</span>
 <span class="n">variables</span> <span class="o">=</span> <span class="n">seamm</span><span class="o">.</span><span class="n">Variables</span><span class="p">()</span>
 <span class="n">header_line</span> <span class="o">=</span> <span class="s2">"!MolSSI job_data 1.0</span><span class="se">\n</span><span class="s2">"</span>
+
+<span class="c1">#: The workspace variable where Loop steps list the loops whose iterations are to be</span>
+<span class="c1">#: archived when the job ends, as folders relative to the job's directory. A variable,</span>
+<span class="c1">#: so that it is in the checkpoint, and a resumed job knows of the loops before it.</span>
+<span class="n">ARCHIVE_VARIABLE</span> <span class="o">=</span> <span class="s2">"_loops_to_archive"</span>
 
 
 <div class="viewcode-block" id="ExecFlowchart">
@@ -517,6 +524,38 @@
             <span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
             <span class="n">printer</span><span class="o">.</span><span class="n">job</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_archive_loops</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Archive the iterations of the loops that asked for it, each loop's in one</span>
+<span class="sd">        zip. A problem is reported and leaves the loop's folders as they are: it does</span>
+<span class="sd">        not fail a job whose calculations are done."""</span>
+        <span class="n">variables</span> <span class="o">=</span> <span class="n">seamm</span><span class="o">.</span><span class="n">flowchart_variables</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">variables</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">ARCHIVE_VARIABLE</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="n">folders</span> <span class="o">=</span> <span class="n">variables</span><span class="o">.</span><span class="n">get_variable</span><span class="p">(</span><span class="n">ARCHIVE_VARIABLE</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">done</span><span class="p">,</span> <span class="n">problems</span> <span class="o">=</span> <span class="n">archive_loops</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flowchart</span><span class="o">.</span><span class="n">root_directory</span><span class="p">,</span> <span class="n">folders</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Could not archive the loops' iterations"</span><span class="p">)</span>
+            <span class="n">done</span><span class="p">,</span> <span class="n">problems</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">done</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">done</span><span class="o">.</span><span class="n">n_loops</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">printer</span><span class="o">.</span><span class="n">job</span><span class="p">(</span>
+                <span class="n">__</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Archived the loops' iterations in </span><span class="si">{</span><span class="n">ARCHIVE_NAME</span><span class="si">}</span><span class="s2">: "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">done</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                    <span class="n">indent</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                    <span class="n">indent_initial</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">problem</span> <span class="ow">in</span> <span class="n">problems</span><span class="p">:</span>
+            <span class="n">printer</span><span class="o">.</span><span class="n">job</span><span class="p">(</span>
+                <span class="n">__</span><span class="p">(</span>
+                    <span class="s2">"</span><span class="se">\n</span><span class="s2">Warning: could not archive the iterations of loop "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">. Its folders were kept."</span><span class="p">,</span>
+                    <span class="n">indent</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                    <span class="n">indent_initial</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
 
 <div class="viewcode-block" id="ExecFlowchart.run">
 <a class="viewcode-back" href="../../api/seamm_exec.html#seamm_exec.exec_flowchart.ExecFlowchart.run">[docs]</a>
@@ -561,14 +600,16 @@
         <span class="n">resume</span> <span class="o">=</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"resume"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">resume</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_archive_previous_database</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">PARENT_JOB_ENVIRONMENT</span><span class="p">):</span>
-            <span class="c1"># A job whose loop iterations were archived (seamm-manager</span>
-            <span class="c1"># archive-jobs) resumes with its folders as they were.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">PARENT_JOB_ENVIRONMENT</span><span class="p">):</span>
+            <span class="c1"># A job whose loop iterations were archived, by itself when it ended or</span>
+            <span class="c1"># by seamm-manager archive-jobs, runs with its folders as they were: to</span>
+            <span class="c1"># resume in them, or to reuse the finished calculations in them.</span>
             <span class="n">restored</span> <span class="o">=</span> <span class="n">unarchive_iterations</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">restored</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">printer</span><span class="o">.</span><span class="n">job</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"Restored </span><span class="si">{</span><span class="n">restored</span><span class="si">}</span><span class="s2"> files of loop iterations archived in "</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ARCHIVE_NAME</span><span class="si">}</span><span class="s2">, to resume the job."</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ARCHIVE_NAME</span><span class="si">}</span><span class="s2">, to </span><span class="si">{</span><span class="s1">'run'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">resume</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'resume'</span><span class="si">}</span><span class="s2"> "</span>
+                    <span class="s2">"the job."</span>
                 <span class="p">)</span>
         <span class="k">if</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"message"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">plan</span><span class="p">[</span><span class="s2">"message"</span><span class="p">])</span>
@@ -723,7 +764,11 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="n">next_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flowchart</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="s2">"1"</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">checkpointer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">next_node</span> <span class="o">=</span> <span class="n">checkpointer</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">next_node</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">_at_the_end</span><span class="p">(</span><span class="n">resume</span><span class="p">):</span>
+                    <span class="c1"># Stopped after its last step, while ending: only that is left</span>
+                    <span class="n">next_node</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">next_node</span> <span class="o">=</span> <span class="n">checkpointer</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">next_node</span><span class="p">)</span>
             <span class="k">while</span> <span class="n">next_node</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">try</span><span class="p">:</span>
                     <span class="n">node</span> <span class="o">=</span> <span class="n">next_node</span>
@@ -733,6 +778,10 @@
                     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Deprecation warning: "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
                     <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
                     <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+            <span class="c1"># Every step is done, so nothing needs the loops' folders any more.</span>
+            <span class="c1"># Before the checkpoint says the job finished, so that a job stopped</span>
+            <span class="c1"># while archiving can be resumed, and does it again.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_archive_loops</span><span class="p">()</span>
         <span class="k">except</span> <span class="n">seamm</span><span class="o">.</span><span class="n">IterationDone</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="c1"># The one iteration of a parallel loop this evaluator ran is done.</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"done"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"break"</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">broke</span><span class="p">,</span> <span class="s2">"skip"</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">skipped</span><span class="p">}</span>
@@ -1021,14 +1070,23 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_at_the_end</span><span class="p">(</span><span class="n">checkpoint</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether a checkpoint is after the flowchart's last step: the job stopped while</span>
+<span class="sd">    it was ending, for instance archiving its loops."""</span>
+    <span class="k">if</span> <span class="n">checkpoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">position</span> <span class="o">=</span> <span class="n">checkpoint</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"position"</span><span class="p">,</span> <span class="p">[])</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">position</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">position</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"node"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+
+
 <div class="viewcode-block" id="unarchive_iterations">
 <a class="viewcode-back" href="../../api/seamm_exec.html#seamm_exec.exec_flowchart.unarchive_iterations">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">unarchive_iterations</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Restore the loop iterations archived in a job's folder, if any.</span>
 
-<span class="sd">    Returns the number of files restored. A job is resumed with its folders as</span>
-<span class="sd">    they were when it stopped, so an iteration it carries on in is not half in a</span>
-<span class="sd">    zip.</span>
+<span class="sd">    Returns the number of files restored. A job runs with its folders as they were</span>
+<span class="sd">    when it stopped, so an iteration it carries on in is not half in a zip, and</span>
+<span class="sd">    finished calculations are found again.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">unarchive</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></div>
 
@@ -1722,9 +1780,9 @@
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1736,7 +1794,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
