@@ -1,6 +1,18 @@
 =======
 History
 =======
+2026.12.30 -- Loops are archived when the job ends
+    * When a job ends successfully, the loops that ask for it (the Loop step's
+      "Iteration files") have the folders of their successful iterations packed into
+      ``seamm_iterations.zip``. This is after the last step, since steps after a loop
+      may read its iterations' files, and job.out says what was archived. A problem,
+      such as a full disk, leaves the folders as they were and does not fail the job.
+    * A job stopped after its last step, for instance while archiving, can now be
+      resumed, and only finishes ending.
+    * Running a job again from the start in the same directory restores its archived
+      iterations first, as resuming already did, so that the finished calculations in
+      them are reused.
+
 2026.12.22 -- The engine's own finite-difference Hessian
     * A Hessian by finite differences is asked of the engine in one command when the
       engine has one (<FD_HESSIAN, e.g. xTB's tblite engine), rather than sending each
